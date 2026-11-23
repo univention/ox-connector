@@ -132,9 +132,12 @@ InitialValue = @%@ldap/master@%@
 Scope = outside
 
 [OX_DELETE_NON_OX_USERS]
-Description = When unchecking the box "Activate User in OX", the user will be deleted. Otherwise, the user will be deactivated (if the user existed).
-Description[de] = Beim Deaktivieren der Box "In Open-Xchange aktivieren" wird der Benutzer gelöscht. Sonst wird der Benutzer (falls vorhanden) deaktiviert.
+Description = When the "Activate in Open-Xchange" checkbox is cleared for a user
+Description[de] = Beim Entfernen des Häkchens "In Open-Xchange aktivieren" bei einem Benutzer
 Show = Install, Settings
-Type = Bool
+Type = List
 Required = False
 InitialValue = True
+Values = True, False
+Labels = Delete OX account and user data, Deactivate OX account and keep data
+Labels[de] = OX-Konto löschen mitsamt Benutzerdaten, OX-Konto deaktivieren und Daten behalten
