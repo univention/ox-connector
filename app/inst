@@ -40,7 +40,7 @@ set -o errexit
 # Don't hide errors within pipes
 set -o pipefail
 
-VERSION=24
+VERSION=25
 APP_ID="ox-connector"
 SERVICE='ox'
 
@@ -257,6 +257,14 @@ create_eas () {
     echo "Updating extended attributes..."
     python3 "/var/lib/univention-appcenter/apps/${APP_ID}/data/resources/createextattr.py" --update "${@}"  || die
   fi
+  # Update the activation checkbox texts on existing installations.
+  univention-directory-manager settings/extended_attribute modify "${@}" \
+    --dn "cn=isOxUser,cn=open-xchange,cn=custom attributes,cn=univention,${ldap_base}" \
+    --set shortDescription="Activate in Open-Xchange" \
+    --set longDescription="Warning: if unchecked, the Open-Xchange account is permanently deleted by default, including its data, such as calendars. To only deactivate the account instead (data is kept), change the setting in the OX Connector app settings." \
+    --append translationShortDescription='"de_DE" "In Open-Xchange aktivieren"' \
+    --append translationLongDescription='"de_DE" "Achtung: Wird das Häkchen entfernt, wird das Konto in Open-Xchange standardmäßig endgültig gelöscht, einschließlich der dort gespeicherten Daten (z. B. Kalenderdaten). Soll das Konto stattdessen nur deaktiviert werden (Daten bleiben erhalten), muss dies in den App-Einstellungen des OX Connectors umgestellt werden."' || die
+
   stop_udm_cli_server
 }
 

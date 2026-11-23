@@ -24,12 +24,21 @@ properties:
   module: [users/user]
   ldapMapping: isOxUser
   objectClass: oxUserObject
-  shortDescription: Activate User in OX (unchecking may delete!)
-  longDescription: Depending on the OX Connector configuration, deactivating either deletes the user (including their data) or deactivates them.
+  shortDescription: Activate in Open-Xchange
+  longDescription: >-
+    Warning: if unchecked, the Open-Xchange account is permanently deleted by default,
+    including its data, such as calendars. To only deactivate the account
+    instead (data is kept), set openXchange.deleteNonOxUsers to false in the
+    OX Connector Helm Chart configuration.
   translationShortDescription:
-    de_DE: In Open-Xchange aktivieren (Deaktivieren löscht u.U.!)
+    de_DE: In Open-Xchange aktivieren
   translationLongDescription:
-    de_DE: Entsprechend der Konfiguration des OX-Connectors löscht das Deaktivieren einen Benutzer in OX (mitsamt der Benutzerdaten) oder deaktiviert ihn.
+    de_DE: >-
+      Achtung: Wird das Häkchen entfernt, wird das Konto in Open-Xchange
+      standardmäßig endgültig gelöscht, einschließlich der dort gespeicherten Daten
+      (z. B. Kalenderdaten). Soll das Konto stattdessen nur deaktiviert werden (Daten bleiben
+      erhalten), muss der Helm-Chart-Wert openXchange.deleteNonOxUsers des
+      OX Connectors auf false gesetzt werden.
   tabName: OX App Suite
   overwriteTab:
   valueRequired: false
@@ -45,6 +54,28 @@ properties:
   hook: oxUserDefaults
   groupName: Open-Xchange
   groupPosition: 1
+
+# Update the activation checkbox texts on existing installations.
+---
+action: modify
+module: settings/extended_attribute
+position: cn=isOxUser,cn=open-xchange,cn=custom attributes,cn=univention,{{ ldapBaseDn }}
+properties:
+  shortDescription: Activate in Open-Xchange
+  longDescription: >-
+    Warning: if unchecked, the Open-Xchange account is permanently deleted by default,
+    including its data, such as calendars. To only deactivate the account
+    instead (data is kept), set openXchange.deleteNonOxUsers to false in the
+    OX Connector Helm Chart configuration.
+  translationShortDescription:
+    de_DE: In Open-Xchange aktivieren
+  translationLongDescription:
+    de_DE: >-
+      Achtung: Wird das Häkchen entfernt, wird das Konto in Open-Xchange
+      standardmäßig endgültig gelöscht, einschließlich der dort gespeicherten Daten
+      (z. B. Kalenderdaten). Soll das Konto stattdessen nur deaktiviert werden (Daten bleiben
+      erhalten), muss der Helm-Chart-Wert openXchange.deleteNonOxUsers des
+      OX Connectors auf false gesetzt werden.
 
 ---
 action: create
