@@ -160,7 +160,7 @@ You find the configuration options for ``ox-connector`` in the following section
 
 .. envvar:: openXchange.deleteNonOxUsers
 
-   Delete users from OX when "Activate User in OX" is unchecked. When disabled, the user is deactivated (if it existed) instead.
+   When you clear "Activate in Open-Xchange" for a user, the connector permanently deletes the OX account and its data if this setting is enabled. If disabled, the connector deactivates the account and keeps its data.
 
    **Default value**: ``true``
 

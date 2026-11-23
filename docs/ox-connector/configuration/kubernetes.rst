@@ -38,27 +38,21 @@ see :envvar:`openXchange.oxDbConnectionString` in :ref:`ox-connector-install-on-
 
 .. _ox-connector-configuration-kubernetes-delete-non-ox-users:
 
-Delete or disable users
------------------------
+Delete or deactivate OX accounts
+--------------------------------
 
 .. versionadded:: v0.47.0
 
-The Helm Chart value ``openXchange.deleteNonOxUsers`` changes how the
-*OX Connector* handles the unchecked checkbox *Activate User in OX*.
-Set one of the following values:
+The Helm Chart value ``openXchange.deleteNonOxUsers`` controls what happens
+when you clear the :guilabel:`Activate in Open-Xchange` checkbox for a user.
 
-``true``
-   Delete the user.
-   When a user was previously provisioned as an OX user, the user is
-   now deleted. This may delete user data such as calendars.
+``true`` (default)
+   The connector permanently deletes the OX account and its data, including calendars.
 
 ``false``
-   Disable the user.
-   When a user was previously provisioned as an OX user, the user is kept,
-   but disabled. The *OX Connector* will only delete a user in OX if the user
-   is actually deleted in UDM.
+   The connector deactivates the OX account and preserves its data.
 
-The default value is ``true``.
+If you delete the user in UDM, the connector deletes the OX account with either setting.
 
 .. _ox-connector-configuration-kubernetes-helm-chart-reference:
 

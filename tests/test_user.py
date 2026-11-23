@@ -1325,7 +1325,7 @@ def test_deactivate_user_keeps_ox_object(
     wait_for_listener,
 ):
     """
-    With OX_DELETE_NON_OX_USERS disabled, unchecking "Activate User in OX"
+    With OX_DELETE_NON_OX_USERS disabled, clearing "Activate in Open-Xchange"
     (isOxUser = Not) must NOT delete the OX user. Instead it is deactivated:
     the OX object stays present, but its mailbox is disabled
     (mail_enabled = False). A following modification of the deactivated user

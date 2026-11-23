@@ -130,7 +130,7 @@ openXchange:
     sharedAccountIdentifier: "name"
   # -- OX Connector error handling behavior. When activated, the connector stops processing on the first error instead of continuing.
   stopOnError: false
-  # -- Delete users from OX when "Activate User in OX" is unchecked. When disabled, the user is deactivated (if it existed) instead.
+  # -- When you clear "Activate in Open-Xchange" for a user, the connector permanently deletes the OX account and its data if this setting is enabled. If disabled, the connector deactivates the account and keeps its data.
   deleteNonOxUsers: true
 
 waitForDependency:

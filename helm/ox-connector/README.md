@@ -32,7 +32,7 @@ A Helm chart for the ox-connector
 | openXchange.auth.username | string | `"oxadminmaster"` | Username of the OX Admin user. The OX Admin user can create, modify, and delete contexts and must already exist. |
 | openXchange.database.existingSecret.keyMapping.OX_CONNECTOR_DB | string | `nil` | Key in the existing Secret that holds the connection URL. Defaults to the key the chart uses in its own Secret. |
 | openXchange.database.existingSecret.name | string | `nil` | Name of an existing Secret that contains the SQLAlchemy DB connection URL. The value in "openXchange.oxDbConnectionString" is ignored if this value is set. Providing the URL this way keeps the database password out of the rendered manifests. |
-| openXchange.deleteNonOxUsers | bool | `true` | Delete users from OX when "Activate User in OX" is unchecked. When disabled, the user is deactivated (if it existed) instead. |
+| openXchange.deleteNonOxUsers | bool | `true` | When you clear "Activate in Open-Xchange" for a user, the connector permanently deletes the OX account and its data if this setting is enabled. If disabled, the connector deactivates the account and keeps its data. |
 | openXchange.domainName | string | `nil` | OX mail domain that the connector uses to generate email addresses. |
 | openXchange.logLevel | string | `"INFO"` | OX Connector log level. Choose from "DEBUG", "INFO", "WARNING", and "ERROR". |
 | openXchange.mappings.groupIdentifier | string | `"name"` | UDM group property that the connector uses as the unique group identifier in OX. |

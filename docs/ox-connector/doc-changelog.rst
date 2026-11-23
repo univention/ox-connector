@@ -20,6 +20,11 @@ Year 2026
      - Chapter or topic
      - Change
 
+   * - 23. Nov 2026
+     - :ref:`ox-connector-configuration-ucs-app-settings`,
+       :ref:`ox-connector-configuration-kubernetes-delete-non-ox-users`
+     - Clarify what happens to the OX account and its data when an administrator clears the user activation checkbox.
+
    * - 23. Oct 2026
      - :ref:`ox-connector-install-on-kubernetes-prepare-ox-consumer`
      - Update section about database configuration

@@ -491,19 +491,16 @@ App settings
 
 .. envvar:: OX_DELETE_NON_OX_USERS
 
-   Changes how the :program:`OX Connector` app handles the unchecked checkbox
-   `Activate User in OX`. Set one of the following values:
+   In the App Center settings, use the drop-down list to choose what happens when you
+   clear the :guilabel:`Activate in Open-Xchange` checkbox for a user.
 
-   ``True``
-      Delete the user.
-      When a user was previously provisioned as an OX user, the user is
-      now deleted. This may delete user data such as calendars.
+   :guilabel:`Delete OX account and user data` (``True``, default)
+      The connector permanently deletes the OX account and its data, including calendars.
 
-   ``False``
-      Disable the user.
-      When a user was previously provisioned as an OX user, the user is kept,
-      but disabled. The app will only delete a user in OX if the user is
-      actually deleted in UDM.
+   :guilabel:`Deactivate OX account and keep data` (``False``)
+      The connector deactivates the OX account and preserves its data.
+
+   If you delete the user in UDM, the connector deletes the OX account with either setting.
 
    .. list-table::
       :header-rows: 1
@@ -514,7 +511,7 @@ App settings
         - Initial value
 
       * - No
-        - Boolean
+        - List
         - ``True``
 
 .. _ox-connector-configuration-ucs-ucr-variables:
