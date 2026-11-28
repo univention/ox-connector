@@ -385,6 +385,7 @@ class OXConsumer:
                     else:
                         if obj.was_deleted():
                             db.delete_old(dn=obj.old_distinguished_name)
+                            db.delete_errors(task.obj_id)
                             db.remove_task(task.id)
                         else:
                             db.move_task_to_old(task.id, obj.attributes)

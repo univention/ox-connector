@@ -12,6 +12,22 @@ This changelog documents all notable changes to the :term:`OX Connector` app.
 It follows the `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`_ format
 and adheres to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
+.. _app-changelog-v4.2.1:
+
+v4.2.1
+======
+
+Released: 2026-12-02
+
+Fixed
+-----
+
+After processing a delete event, now the ``morgue`` table is correctly cleaned
+up.
+
+The wording of the setting `OX_DELETE_NON_OX_USERS` has been adjusted to
+clarify what the two states do.
+
 .. _app-changelog-v4.2.0:
 
 v4.2.0

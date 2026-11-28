@@ -372,9 +372,7 @@ class DBSession:
                 task=task,
             )
 
-        for error in self.session.query(Dead).filter_by(obj_id=task.obj_id):
-            logger.info("Removing entry", entry=error)
-            self.session.delete(error)
+        self.delete_errors(task.obj_id)
 
         self.session.delete(task)
         logger.info("Deleted task", task=task)
@@ -467,6 +465,12 @@ class DBSession:
         )
         for error in errors:
             yield error
+
+    def delete_errors(self, obj_id):
+        """Remove all morgue entries for an object."""
+        for error in self.session.query(Dead).filter_by(obj_id=obj_id):
+            logger.info("Removing entry", entry=error)
+            self.session.delete(error)
 
     def retry_from_morgue(self, obj_id):
         """Retry items from the morgue table."""

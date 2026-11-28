@@ -75,6 +75,7 @@ url = "https://git.knut.univention.de/api/v4/projects/829/packages/pypi/simple" 
 explicit = true
 
 [tool.pytest.ini_options]
+pythonpath = ["standalone-files"]
 markers = [
     "k8s_skip(reason): mark test as expected to skip in Kubernetes context, provide a reason"
 ]

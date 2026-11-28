@@ -14,6 +14,22 @@ This project follows `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`_ 
 and `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
 
+.. _consumer-changelog-v0.49.15:
+
+v0.49.15
+========
+
+Released: 2026-12-02
+
+Fixed
+-----
+
+After processing a delete event, now the ``morgue`` table is correctly cleaned
+up.
+
+The wording of the setting ``openXchange.deleteNonOxUsers`` has been adjusted
+to clarify what the two states do.
+
 .. _consumer-changelog-v0.49.0:
 
 v0.49.0
