@@ -9,7 +9,7 @@ include:
       - "jobs/container-build-external.yaml"
       - "jobs/package-and-publish-helm-charts-external.yaml"
 
-  - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.72.2"
+  - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.73.0"
     inputs:
       helm_chart_name: "ox-connector"
       helm_values: "--helm-values ${CI_PROJECT_DIR}/helm/ox-connector/linter_values.yaml"
@@ -175,7 +175,7 @@ upload-docker-image-to-appcenter:
     BUILD_IMAGE_PATH_AND_TAG: "${CI_REGISTRY_IMAGE}/ox-connector-appcenter:${RELEASE_VERSION}"
   rules: *version-container-manual-rules
   image:
-    name: "docker-registry.knut.univention.de/knut/ssh@sha256:072c4d8f24dbbe92f858872a82486ae896dd7d6ea28454f8f55faa9aa29a38a9"
+    name: "docker-registry.knut.univention.de/knut/ssh@sha256:4afd6d3cc9a09c5ddd67115a3e935a63887663181b4aee994f9112fc7f38a2e5"
     entrypoint: [""]
   before_script:
     - chmod 0600 "${SSH_PRIVATE_KEY}"
