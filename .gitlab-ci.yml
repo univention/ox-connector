@@ -37,7 +37,7 @@ include:
       - "defaults/nubus-workflow.yaml"
       - "jobs/lint-pre-commit.yaml"
       - "jobs/lint-commit-messages.yaml"
-      - "jobs/semantic-release-env.yaml"
+      - "templates/tagged-release.yaml"
 
   - local: ".gitlab-ci/product-jobs.yml"
     rules:
@@ -57,6 +57,7 @@ workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_OPEN_MERGE_REQUESTS'
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true" && $TAGGED_RELEASE == "true"'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_PROTECTED == "true"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
     - if: '$CI_PIPELINE_SOURCE == "webide"'
@@ -67,6 +68,7 @@ variables:
   DEBIAN_FRONTEND: "noninteractive"
   UNIVENTION_BASECONF: "/dev/null"
   SOUVAP_HELM_PROJECT_ID: "128"
+  TAGGED_RELEASE: "true"
 
   # Variables for deploy-and-test
   AUTO_TRIGGER_TESTS:
@@ -193,19 +195,37 @@ unit-tests:
     expire_in: 1 week
   rules: *python-change-rules
 
+# Docs publish only for main-line release tags, or when triggered manually.
+# A tag cut on a maintenance branch (cherry-pick commits) is not reachable from
+# main, so for such tags the generation job no-ops: it emits an empty config
+# artifact and exits 0, which yields an empty (no-op) child docs pipeline.
 generate-docs-pipeline-config:
   stage: prepare
   image:
     name: docker-registry.knut.univention.de/knut/deb-builder@sha256:a751871efeca55e56aaed9808206701c38a9e66b5b81c32ae78c70bac1e8f966
     entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  before_script:
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        git fetch origin main
+        if ! git merge-base --is-ancestor "$CI_COMMIT" origin/main; then
+          echo "SKIP docs: $CI_COMMIT_TAG is not a main release tag."
+          touch generated-config-doc.yml
+          exit 0
+        fi
+      fi
   script:
     - >
       .gitlab-ci/doc-builder
       --yaml .gitlab-ci/base-doc.yml
       --out generated-config-doc.yml
   rules:
-    - changes: &changes-docs
-        - "docs/**/*"
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: "never"
+    - if: '$CI_COMMIT_TAG'
+    - when: "manual"
   artifacts:
     paths:
       - generated-config-doc.yml
@@ -224,7 +244,5 @@ trigger-docs:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: "never"
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
-      changes: *changes-docs
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-      changes: *changes-docs
+    - if: '$CI_COMMIT_TAG'
+    - when: "manual"

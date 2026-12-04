@@ -10,7 +10,7 @@ A Helm chart for the ox-connector
 
 | Repository | Name | Version |
 |------------|------|---------|
-| oci://artifacts.software-univention.de/nubus/charts | nubus-common | 0.30.1 |
+| oci://artifacts.software-univention.de/nubus/charts | nubus-common | 0.30.2 |
 
 ## Values
 

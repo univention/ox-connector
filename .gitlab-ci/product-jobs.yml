@@ -47,6 +47,9 @@ include:
     when: "never"
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: "never"
+  - if: '$CI_COMMIT_TAG'
+    variables:
+      DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}"
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH'
     changes: !reference [.changes-container, changes]
     variables:
@@ -89,6 +92,10 @@ include:
     when: "never"
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: "never"
+  - if: '$CI_COMMIT_TAG'
+    when: "manual"
+    variables:
+      DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}"
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH'
     changes: !reference [.changes-container, changes]
     when: manual
@@ -98,7 +105,7 @@ include:
     changes: !reference [.changes-container, changes]
     when: manual
     variables:
-      DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}"
+      DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}-dev"
   - if: '$CI_PIPELINE_SOURCE != "merge_request_event" && $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH'
     when: manual
     variables:
@@ -106,9 +113,10 @@ include:
   - if: '$CI_PIPELINE_SOURCE != "merge_request_event" && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
     when: manual
     variables:
-      DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}"
+      DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}-dev"
 
 pre-semantic-release:
+  extends: ".tagged-release"
   rules: *release-change-rules
 
 container-malware-scan:
@@ -164,9 +172,9 @@ upload-docker-image-to-appcenter:
   manual_confirmation: |
     This job pushes the image to docker.software-univention.de, used for the
     App Center. The tag name is ox-connector:${APPCENTER_VERSION} (the one
-    from app/ini). On the default branch this pushes a PRODUCTION image and
-    will (hopefully) fail if it already exists. On feature branches, this
-    pushes the name with -dev suffixed and will OVERWRITE!
+    from app/ini). On a release tag this pushes a PRODUCTION image and will
+    (hopefully) fail if it already exists. On other refs, this pushes the name
+    with -dev suffixed and will OVERWRITE!
   needs:
     - job: pre-semantic-release
     - job: get-appcenter-version
@@ -185,7 +193,7 @@ upload-docker-image-to-appcenter:
       PUB_REGISTRY_SERVER="docker-upload.software-univention.de"
       PUB_IMAGE_NAME="ox-connector"
       PUB_REGISTRY_PATH_AND_TAG="${PUB_REGISTRY_SERVER}/${PUB_IMAGE_NAME}:${DOCKER_BUILD_VERSION}"
-      if [ "${CI_COMMIT_REF_NAME}" = "${CI_DEFAULT_BRANCH}" ] && ssh ${SSH_ARGS} "docker manifest inspect ${PUB_REGISTRY_PATH_AND_TAG}" > /dev/null 2>&1; then
+      if [ -n "${CI_COMMIT_TAG:-}" ] && ssh ${SSH_ARGS} "docker manifest inspect ${PUB_REGISTRY_PATH_AND_TAG}" > /dev/null 2>&1; then
         echo "ERROR: Found ${PUB_REGISTRY_PATH_AND_TAG}. Not overwriting existing production image. Bump the version in app/ini before publishing again." >&2
         exit 1
       fi
