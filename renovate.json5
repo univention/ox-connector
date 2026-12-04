@@ -1,5 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // GitLab flow (ADR 0002): main is the release line; renovate targets main.
+  "baseBranch": "main",
   // One MR per group, majors included
   "separateMajorMinor": false,
   "packageRules": [
