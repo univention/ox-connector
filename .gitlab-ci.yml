@@ -46,7 +46,7 @@ include:
       - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
         changes: *changes-container
       - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.29.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.30.0"
     inputs:
       model: "litellm/internal-code"
       llm_api_url: "https://litellm-internal.knut.univention.de/v1"
@@ -202,7 +202,7 @@ unit-tests:
 generate-docs-pipeline-config:
   stage: prepare
   image:
-    name: docker-registry.knut.univention.de/knut/deb-builder@sha256:a751871efeca55e56aaed9808206701c38a9e66b5b81c32ae78c70bac1e8f966
+    name: docker-registry.knut.univention.de/knut/deb-builder@sha256:1fb6b7c908a9bc40f86d6ce424cefe7cab4d389390bfa00e0a638e8a687f4dee
     entrypoint: [""]
   variables:
     GIT_DEPTH: "0"
