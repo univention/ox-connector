@@ -453,7 +453,8 @@ Previously deleted UDM objects aren't removed from OX during this procedure.
 
       To re-provision all data,
       run the commands in :numref:`ox-connector-troubleshooting-ucs-reprovision-all-data-listing`
-      on the :external+uv-ucs-operation:term:`Primary Directory Node`.
+      on the node where the OX Connector is installed - except for the first
+      command which retrieves the admin password for the *Provisioning Service*.
       The commands do the following:
 
       #. Set up configuration parameters, such as base URL, administrator password, and subscription password.
@@ -473,11 +474,15 @@ Previously deleted UDM objects aren't removed from OX during this procedure.
       #. Restart the *OX Connector* app.
 
       .. code-block:: console
-         :caption: Re-provisioning all UDM objects to OX App Suite
+         :caption: Find and remember Provisioning Password **on the :external+uv-ucs-operation:term:Primary Directory Node**
+
+         $ export ADMIN_PASSWORD="$(python3 -c 'import json; print(json.load(open("/etc/provisioning-secrets.json"))["PROVISIONING_API_ADMIN_PASSWORD"])')"
+
+      .. code-block:: console
+         :caption: Re-provisioning all UDM objects to OX App Suite on the Node where the OX Connector runs; use the password from the command above
          :name: ox-connector-troubleshooting-ucs-reprovision-all-data-listing
 
          $ export BASE_URL="https://$(ucr get ldap/master)/univention/provisioning"
-         $ export ADMIN_PASSWORD="$(python3 -c 'import json; print(json.load(open("/etc/provisioning-secrets.json"))["PROVISIONING_API_ADMIN_PASSWORD"])')"
          $ export SUBSCRIPTION_PASSWORD="$(openssl rand -hex 32)"
          $ curl --user "admin:$ADMIN_PASSWORD" \
              -X DELETE "$BASE_URL/v1/subscriptions/ox-connector" || true
