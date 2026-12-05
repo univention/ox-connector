@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Univention GmbH
+
+"""Create the next release tag for the current branch.
+
+Suggests a semantic version from the conventional commits that were
+added since the last ``vX.Y.Z`` release tag reachable from HEAD,
+asks for the version interactively and creates the tag locally.
+
+Breaking rules: a ``BREAKING CHANGE`` footer or a ``!`` after the
+type bumps the major version, ``feat`` commits bump the minor
+version, ``fix``/``perf``/``refactor`` commits bump the patch
+version. Types such as ``docs``, ``chore`` or ``ci`` do not trigger
+a bump on their own.
+
+The tag is never pushed by this script. Following the tag-based
+release flow, the release only goes out when the branch and the tag
+are pushed to the remote:
+
+    git push origin <branch> vX.Y.Z
+
+Usage:
+    ./release-version
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+
+TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+VERSION_INPUT_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+CONVENTIONAL_RE = re.compile(
+    r"^(?P<type>[A-Za-z]+)"
+    r"(?:\((?P<scope>[^)]*)\))?"
+    r"(?P<bang>!)?\s*:\s*(?P<desc>.+)$",
+)
+
+# Conventional commit types that trigger a version bump.
+MINOR_TYPES = {"feat"}
+PATCH_TYPES = {"fix", "perf", "refactor", "revert"}
+# Types that never trigger a version bump on their own.
+NON_RELEASE_TYPES = {"build", "chore", "ci", "docs", "style", "test"}
+
+
+def git(*args: str) -> str:
+    """Run a git command and return its stripped stdout."""
+    result = subprocess.run(
+        ("git", *args),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout.strip()
+
+
+def parse_version(tag: str) -> tuple[int, int, int]:
+    """Parse a ``vX.Y.Z`` tag into a version tuple."""
+    match = TAG_RE.match(tag)
+    if match is None:
+        raise ValueError(f"not a vX.Y.Z release tag: {tag!r}")
+    return int(match[1]), int(match[2]), int(match[3])
+
+
+def last_release_tag() -> str | None:
+    """Return the newest ``vX.Y.Z`` tag reachable from HEAD, if any."""
+    tags = git("tag", "--merged", "HEAD", "--list", "v*").splitlines()
+    best: str | None = None
+    best_version: tuple[int, int, int] | None = None
+    for tag in tags:
+        if TAG_RE.match(tag) is None:
+            continue
+        version = parse_version(tag)
+        if best_version is None or version > best_version:
+            best, best_version = tag, version
+    return best
+
+
+def commits_since(tag: str | None) -> list[tuple[str, str, str]]:
+    """Return ``(sha, subject, body)`` of non-merge commits since *tag*."""
+    revision = "HEAD" if tag is None else f"{tag}..HEAD"
+    raw = git(
+        "log",
+        "--no-merges",
+        "--pretty=format:%H%x1f%s%x1f%b",
+        "-z",
+        revision,
+    )
+    commits = []
+    for record in raw.split("\x00"):
+        record = record.strip()
+        if not record:
+            continue
+        sha, subject, *rest = record.split("\x1f", 2)
+        body = rest[0] if rest else ""
+        commits.append((sha, subject, body))
+    return commits
+
+
+def summarize(
+    commits: list[tuple[str, str, str]],
+) -> tuple[dict[str, int], list[tuple[str, str]], int, int, list[str]]:
+    """Count commit types and collect breaking changes."""
+    counts: dict[str, int] = {}
+    breaking: list[tuple[str, str]] = []
+    minor = 0
+    patch = 0
+    unknown: list[str] = []
+    for sha, subject, body in commits:
+        match = CONVENTIONAL_RE.match(subject)
+        commit_type = match["type"].lower() if match else "(unknown)"
+        counts[commit_type] = counts.get(commit_type, 0) + 1
+        bang = match is not None and match["bang"] == "!"
+        footer = "BREAKING CHANGE:" in body or "BREAKING-CHANGE:" in body
+        if bang or footer:
+            breaking.append((sha, subject))
+        elif commit_type in MINOR_TYPES:
+            minor += 1
+        elif commit_type in PATCH_TYPES:
+            patch += 1
+        elif commit_type not in NON_RELEASE_TYPES:
+            unknown.append(subject)
+    return counts, breaking, minor, patch, unknown
+
+
+def suggest_version(
+    current: tuple[int, int, int] | None,
+    breaking: int,
+    minor: int,
+    patch: int,
+    unknown: int,
+) -> tuple[tuple[int, int, int], str]:
+    """Return ``(version, reason)`` suggested for the next release."""
+    if current is None:
+        return (0, 1, 0), "no previous release tag found"
+    major, minor_n, patch_n = current
+    if breaking:
+        return (major + 1, 0, 0), f"{breaking} breaking change(s)"
+    if minor:
+        return (major, minor_n + 1, 0), f"{minor} feat commit(s)"
+    if patch or unknown:
+        reason = f"{patch} fix/perf/refactor commit(s)"
+        if unknown:
+            reason += f", {unknown} commit(s) of unknown type"
+        return (major, minor_n, patch_n + 1), reason
+    return (
+        (major, minor_n, patch_n + 1),
+        "only non-release commits (docs/chore/ci/...), "
+        "a patch bump may not be needed",
+    )
+
+
+def ask_version(suggested: str) -> str | None:
+    """Ask for the version to tag; ``None`` means the user aborted.
+
+    Raises ``EOFError`` when stdin is closed (non-interactive run).
+    """
+    while True:
+        answer = input(f"Version to tag [{suggested}] (q to quit): ")
+        answer = answer.strip()
+        if not answer:
+            answer = suggested
+        if answer.lower() in {"q", "quit", "n", "no", "skip"}:
+            return None
+        match = VERSION_INPUT_RE.match(answer)
+        if match is None:
+            print(
+                f"Invalid version {answer!r}, expected X.Y.Z "
+                f"(e.g. {suggested})",
+            )
+            continue
+        return f"{match[1]}.{match[2]}.{match[3]}"
+
+
+def run() -> int:
+    tag = last_release_tag()
+    branch = git("rev-parse", "--abbrev-ref", "HEAD")
+    commits = commits_since(tag)
+    if not commits:
+        print(
+            "No commits to release"
+            + (f" (HEAD is at tag {tag})" if tag else "")
+            + ". Nothing to do.",
+        )
+        return 0
+
+    counts, breaking, minor, patch, unknown = summarize(commits)
+    current = parse_version(tag) if tag else None
+    version, reason = suggest_version(
+        current,
+        len(breaking),
+        minor,
+        patch,
+        len(unknown),
+    )
+    suggested = f"v{version[0]}.{version[1]}.{version[2]}"
+
+    print(f"Branch:           {branch}")
+    print(f"Last release tag: {tag or '(none)'}")
+    print(f"Commits since tag: {len(commits)}")
+    for commit_type, count in sorted(
+        counts.items(),
+        key=lambda item: (-item[1], item[0]),
+    ):
+        print(f"    {count:3d} x {commit_type}")
+    for sha, subject in breaking:
+        short = git("rev-parse", "--short", sha)
+        print(f"    BREAKING: {short} {subject}")
+    print(f"\nSuggested version: {suggested} ({reason})")
+
+    answer = ask_version(suggested)
+    if answer is None:
+        print("Aborted, no tag created.")
+        return 0
+
+    chosen = tuple(int(part) for part in answer.split("."))
+    tag_name = f"v{answer}"
+    if current is not None and chosen <= current:
+        print(f"error: {answer} is not newer than {tag}", file=sys.stderr)
+        return 1
+    existing_tags = git("tag", "--list").splitlines()
+    if tag_name in existing_tags:
+        print(f"error: tag {tag_name} already exists", file=sys.stderr)
+        return 1
+    if chosen < version:
+        print(
+            f"warning: {answer} is a smaller bump "
+            f"than the suggested {suggested}",
+        )
+    if breaking and (current is None or chosen[0] <= current[0]):
+        print(
+            "warning: breaking changes are present "
+            "but the major version is not bumped",
+        )
+    if git("status", "--porcelain"):
+        print(
+            "warning: working tree is dirty; uncommitted changes "
+            "are not part of the release",
+        )
+
+    git("tag", tag_name)
+    short = git("rev-parse", "--short", "HEAD")
+    print(f"\nCreated local tag {tag_name} at {short} (branch: {branch}).")
+    print("\nNothing has been pushed. To release, do the final push:")
+    if branch == "HEAD":
+        print(f"    git push origin {tag_name}")
+        print(
+            " (detached HEAD: only the tag is pushed, "
+            "check out a branch if that is not intended)",
+        )
+    else:
+        print(f"    git push origin {branch} {tag_name}")
+    return 0
+
+
+def main() -> int:
+    try:
+        return run()
+    except subprocess.CalledProcessError as error:
+        print(
+            f"error: git failed: {(error.stderr or '').strip()}",
+            file=sys.stderr,
+        )
+        return 1
+    except KeyboardInterrupt:
+        print("Aborted.", file=sys.stderr)
+        return 130
+    except EOFError:
+        print(
+            "error: no input on stdin; run interactively or pipe "
+            "the version, e.g. echo 0.50.0 | ./release-version",
+            file=sys.stderr,
+        )
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
