@@ -44,11 +44,17 @@ SPECIAL: dict[str, dict[str, object]] = {
 }
 
 
+# Set by the parent pipeline's trigger jobs (see .gitlab-ci.yml):
+# DOCS_FORCE_BUILD builds everything regardless of changes in docs/**,
+# DOCS_PUBLISH additionally hands the result to docs.univention.de.
+FORCE_BUILD_RULE = {"if": '$DOCS_FORCE_BUILD == "true"'}
+
 all_paths: list[str] = []
 pipeline: dict[str, object] = {
     "docs-merge-to-one-artifact": {
         "extends": ".docs-merge",
         "rules": [
+            FORCE_BUILD_RULE,
             {"changes": all_paths},
         ],
     },
@@ -65,6 +71,7 @@ pipeline: dict[str, object] = {
             "url": "$DOC_REVIEW_URL",
         },
         "rules": [
+            FORCE_BUILD_RULE,
             {"changes": all_paths},
         ],
     },
@@ -75,8 +82,7 @@ pipeline: dict[str, object] = {
         ],
         "rules": [
             {
-                "if": '$CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "develop"',
-                "changes": all_paths,
+                "if": '$DOCS_PUBLISH == "true" && $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"',
             },
         ],
     },
@@ -143,6 +149,7 @@ def job_desc(
         "variables": variables,
         "extends": extends,
         "rules": [
+            FORCE_BUILD_RULE,
             {
                 "changes": [
                     job_path(path),
@@ -189,6 +196,9 @@ def lint_envvars(pkg: str, path: Path, extends: str) -> dict[str, object]:
             {"job": job_name(pkg, "html")},
         ],
         "rules": [
+            {
+                "if": '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DOCS_FORCE_BUILD == "true"',
+            },
             {
                 "if": "$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH",
                 "changes": [

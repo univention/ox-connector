@@ -195,27 +195,22 @@ unit-tests:
     expire_in: 1 week
   rules: *python-change-rules
 
-# Docs publish only for main-line release tags, or when triggered manually.
-# A tag cut on a maintenance branch (cherry-pick commits) is not reachable from
-# main, so for such tags the generation job no-ops: it emits an empty config
-# artifact and exits 0, which yields an empty (no-op) child docs pipeline.
+# Docs pipeline:
+# - trigger-docs: builds (= validates) the docs automatically when docs/**
+#   changed; otherwise it can be started manually to build regardless of changes.
+# - publish-docs: manual, only on protected branches. Always rebuilds all docs
+#   and hands the result to docs.univention.de (production merge request).
+# The child pipeline (.gitlab-ci/doc-builder) reacts to DOCS_FORCE_BUILD and
+# DOCS_PUBLISH, which are passed down from the trigger jobs.
+.changes-docs:
+  changes: &changes-docs
+    - "docs/**/*"
+
 generate-docs-pipeline-config:
   stage: prepare
   image:
     name: docker-registry.knut.univention.de/knut/deb-builder@sha256:1fb6b7c908a9bc40f86d6ce424cefe7cab4d389390bfa00e0a638e8a687f4dee
     entrypoint: [""]
-  variables:
-    GIT_DEPTH: "0"
-  before_script:
-    - |
-      if [ -n "$CI_COMMIT_TAG" ]; then
-        git fetch origin main
-        if ! git merge-base --is-ancestor "$CI_COMMIT" origin/main; then
-          echo "SKIP docs: $CI_COMMIT_TAG is not a main release tag."
-          touch generated-config-doc.yml
-          exit 0
-        fi
-      fi
   script:
     - >
       .gitlab-ci/doc-builder
@@ -225,14 +220,14 @@ generate-docs-pipeline-config:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: "never"
     - if: '$CI_COMMIT_TAG'
-    - when: "manual"
-      allow_failure: true
+      when: "never"
+    - when: "on_success"
   artifacts:
     paths:
       - generated-config-doc.yml
 
 # Uses APPCENTER_VERSION internally
-trigger-docs:
+.docs-trigger:
   stage: "build"
   needs:
     - job: generate-docs-pipeline-config
@@ -242,9 +237,28 @@ trigger-docs:
     include:
       - artifact: generated-config-doc.yml
         job: generate-docs-pipeline-config
+
+trigger-docs:
+  extends: ".docs-trigger"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: "never"
     - if: '$CI_COMMIT_TAG'
+      when: "never"
+    - changes: *changes-docs
     - when: "manual"
+      allow_failure: true
+      variables:
+        DOCS_FORCE_BUILD: "true"
+
+publish-docs:
+  extends: ".docs-trigger"
+  variables:
+    DOCS_FORCE_BUILD: "true"
+    DOCS_PUBLISH: "true"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: "never"
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+      when: "manual"
       allow_failure: true
