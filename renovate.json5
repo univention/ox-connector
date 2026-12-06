@@ -4,6 +4,10 @@
     'main',
   ],
   separateMajorMinor: false,
+  automerge: true,
+  lockFileMaintenance: {
+    automerge: true,
+  },
   packageRules: [
     {
       matchPackageNames: [
@@ -16,28 +20,18 @@
         '*',
       ],
       groupName: 'Infrastructure',
-      automerge: true,
     },
     {
       matchDatasources: [
         'pypi',
       ],
       groupName: 'Dependencies',
-      automerge: false,
     },
     {
       matchPackageNames: [
         '/base-image/',
       ],
       groupName: 'Dependencies',
-      automerge: false,
-    },
-    {
-      matchUpdateTypes: [
-        'lockFileMaintenance',
-      ],
-      groupName: 'Dependencies',
-      automerge: false,
     },
   ],
 }
