@@ -236,9 +236,9 @@ Please copy this block to your release issue:
   - [ ] apply merge request
 - [ ] update the app in the test appcenter with `push_config_to_appcenter` (uploads app/ini etc to test appcenter)
 - [ ] Run `upload-docker-image` in the pipeline for the main branch, make sure `docker-upload.software-univention.de/ox-connector:APP_VERSION` exists on the docker registry
-  - pre-condition is to start the `trigger-docs` pipeline job!
-  - and the `docs-merge-to-one-artifact`, this jobs create a MR in the docs.univention.de repo, go to this merge request and set automerge to false
-  - **TODO: improve the pipeline so that we can run upload-docker-image before docs-merge-to-one-artifact**
+  - pre-condition is to start the `publish-documentation` pipeline job!
+  - its child pipeline runs `docs-create-production-merge-request`, which creates a MR in the docs.univention.de repo, go to this merge request and set automerge to false
+  - **TODO: improve the pipeline so that we can run upload-docker-image before the docs are published**
 - [ ] Run the Pipeline job `deploy-and-test` and ensure that the standalone version is not broken.
 - [ ] Run the product tests -> https://jenkins2022.knut.univention.de/job/UCS-5.0/job/UCS-5.0-7/view/Product%20Tests/job/product-test-component-ox-appsuite/ and `COMPONENT_VERSION=testing`
 - [ ] Documentation

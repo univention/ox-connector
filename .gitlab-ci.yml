@@ -96,7 +96,7 @@ variables:
       - "no"
 
 get-appcenter-version:
-  stage: prepare
+  stage: ".pre"
   needs: []
   script:
     - |
@@ -196,9 +196,9 @@ unit-tests:
   rules: *python-change-rules
 
 # Docs pipeline:
-# - trigger-docs: builds (= validates) the docs automatically when docs/**
+# - build-documentation: builds (= validates) the docs automatically when docs/**
 #   changed; otherwise it can be started manually to build regardless of changes.
-# - publish-docs: manual, only on protected branches. Always rebuilds all docs
+# - publish-documentation: manual, only on protected branches. Always rebuilds all docs
 #   and hands the result to docs.univention.de (production merge request).
 # The child pipeline (.gitlab-ci/doc-builder) reacts to DOCS_FORCE_BUILD and
 # DOCS_PUBLISH, which are passed down from the trigger jobs.
@@ -207,7 +207,7 @@ unit-tests:
     - "docs/**/*"
 
 generate-docs-pipeline-config:
-  stage: prepare
+  stage: ".pre"
   image:
     name: docker-registry.knut.univention.de/knut/deb-builder@sha256:1fb6b7c908a9bc40f86d6ce424cefe7cab4d389390bfa00e0a638e8a687f4dee
     entrypoint: [""]
@@ -238,7 +238,7 @@ generate-docs-pipeline-config:
       - artifact: generated-config-doc.yml
         job: generate-docs-pipeline-config
 
-trigger-docs:
+build-documentation:
   extends: ".docs-trigger"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -251,7 +251,7 @@ trigger-docs:
       variables:
         DOCS_FORCE_BUILD: "true"
 
-publish-docs:
+publish-documentation:
   extends: ".docs-trigger"
   variables:
     DOCS_FORCE_BUILD: "true"
