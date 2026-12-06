@@ -474,12 +474,12 @@ Previously deleted UDM objects aren't removed from OX during this procedure.
       #. Restart the *OX Connector* app.
 
       .. code-block:: console
-         :caption: Find and remember Provisioning Password **on the :external+uv-ucs-operation:term:Primary Directory Node**
+         :caption: Find and remember Provisioning Password on the :external+uv-ucs-operation:term:`Primary Directory Node`
 
          $ export ADMIN_PASSWORD="$(python3 -c 'import json; print(json.load(open("/etc/provisioning-secrets.json"))["PROVISIONING_API_ADMIN_PASSWORD"])')"
 
       .. code-block:: console
-         :caption: Re-provisioning all UDM objects to OX App Suite on the Node where the OX Connector runs; use the password from the command above
+         :caption: Re-provisioning all UDM objects to OX App Suite on the Node where the OX Connector runs; use the `$ADMIN_PASSWORD` from the command above
          :name: ox-connector-troubleshooting-ucs-reprovision-all-data-listing
 
          $ export BASE_URL="https://$(ucr get ldap/master)/univention/provisioning"
