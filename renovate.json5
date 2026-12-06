@@ -1,37 +1,43 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  // GitLab flow (ADR 0002): main is the release line; renovate targets main.
-  "baseBranch": "main",
-  // One MR per group, majors included
-  "separateMajorMinor": false,
-  "packageRules": [
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  baseBranchPatterns: [
+    'main',
+  ],
+  separateMajorMinor: false,
+  packageRules: [
     {
-      "matchPackageNames": ["python"],
-      "allowedVersions": "3.13.*"
-    },
-    // Default: everything is infrastructure (CI images, Helm charts, tools).
-    // Merged automatically once the MR pipeline succeeds.
-    {
-      "matchPackageNames": ["*"],
-      "groupName": "Infrastructure",
-      "automerge": true
-    },
-    // Code that ends up in the product image: Python packages and the UCS base image.
-    // Always reviewed manually.
-    {
-      "matchDatasources": ["pypi"],
-      "groupName": "Dependencies",
-      "automerge": false
+      matchPackageNames: [
+        'python',
+      ],
+      allowedVersions: '3.13.*',
     },
     {
-      "matchPackageNames": ["/base-image/"],
-      "groupName": "Dependencies",
-      "automerge": false
+      matchPackageNames: [
+        '*',
+      ],
+      groupName: 'Infrastructure',
+      automerge: true,
     },
     {
-      "matchUpdateTypes": ["lockFileMaintenance"],
-      "groupName": "Dependencies",
-      "automerge": false
-    }
-  ]
+      matchDatasources: [
+        'pypi',
+      ],
+      groupName: 'Dependencies',
+      automerge: false,
+    },
+    {
+      matchPackageNames: [
+        '/base-image/',
+      ],
+      groupName: 'Dependencies',
+      automerge: false,
+    },
+    {
+      matchUpdateTypes: [
+        'lockFileMaintenance',
+      ],
+      groupName: 'Dependencies',
+      automerge: false,
+    },
+  ],
 }
