@@ -4,7 +4,7 @@
 ---
 include:
   - project: "univention/dev/nubus-for-k8s/common-ci"
-    ref: "v1.69.0"
+    ref: "v1.74.0"
     file:
       - "jobs/container-build-external.yaml"
       - "jobs/package-and-publish-helm-charts-external.yaml"
@@ -34,17 +34,7 @@ include:
       - "ox-connector-standalone-test"
       - "ox-extension"
 
-.container-change-rules: &container-change-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: never
-  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    changes: !reference [.changes-container, changes]
-  - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
-    when: on_success
-
 .version-container-rules: &version-container-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: "never"
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: "never"
   - if: '$CI_COMMIT_TAG'
@@ -66,16 +56,12 @@ include:
       DOCKER_BUILD_VERSION: "${APPCENTER_VERSION}"
 
 .release-change-rules: &release-change-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: never
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     changes: !reference [.changes-container, changes]
   - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
     when: on_success
 
 .deploy-test-change-rules: &deploy-test-change-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: never
   - if: '$AUTO_TRIGGER_TESTS == "yes" && $CI_PIPELINE_SOURCE == "merge_request_event"'
     changes: !reference [.changes-container, changes]
     when: on_success
@@ -88,8 +74,6 @@ include:
     when: manual
 
 .version-container-manual-rules: &version-container-manual-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: "never"
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: "never"
   - if: '$CI_COMMIT_TAG'
@@ -119,10 +103,10 @@ pre-semantic-release:
   extends: ".tagged-release"
   rules: *release-change-rules
 
+# Rules come from upstream: the (slow) ClamAV scan only runs on the default branch.
 container-malware-scan:
   parallel:
     matrix: *build-matrix
-  rules: *container-change-rules
 
 container-build:
   variables:

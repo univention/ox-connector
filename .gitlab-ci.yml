@@ -41,8 +41,6 @@ include:
 
   - local: ".gitlab-ci/product-jobs.yml"
     rules:
-      - if: '$RUN_RENOVATE == "yes"'
-        when: never
       - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
         changes: *changes-container
       - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
@@ -123,16 +121,12 @@ get-appcenter-version:
     - "helm-unittests/**/*"
 
 .python-change-rules: &python-change-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: never
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     changes: !reference [.changes-python, changes]
   - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
     when: on_success
 
 .helm-change-rules: &helm-change-rules
-  - if: '$RUN_RENOVATE == "yes"'
-    when: never
   - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     changes: !reference [.changes-helm, changes]
   - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
