@@ -38,7 +38,7 @@ dev-scripts = [
   "paramiko==5.1.0",
   "udm-rest-api-client[cli]==0.2.0",
   "kubernetes==37.0.3",
-  "pyyaml==6.0.4",
+  "pyyaml==6.0.5",
   "psycopg2==2.9.13",
   "portforward==0.7.8",
 ]
