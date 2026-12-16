@@ -585,19 +585,19 @@ wheels = [
 
 [[package]]
 name = "nubus-provisioning-common"
-version = "2.2.15"
+version = "2.2.16"
 source = { registry = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/00f68c05cf2be90ab0b8c13b9173669a8af8474e3686aea9dcefb77a1052d18b/nubus_provisioning_common-2.2.15.tar.gz", hash = "sha256:00f68c05cf2be90ab0b8c13b9173669a8af8474e3686aea9dcefb77a1052d18b" }
+sdist = { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/a12cdaf6d9b9e8253c02410c718e69c35e76160d0a929f9ffdd40ef4e2cfbc13/nubus_provisioning_common-2.2.16.tar.gz", hash = "sha256:a12cdaf6d9b9e8253c02410c718e69c35e76160d0a929f9ffdd40ef4e2cfbc13" }
 wheels = [
-    { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/6e864547c8664ab63aa4f174e94bb9daa68886392f50169b0e7c44f9f3f6f3a3/nubus_provisioning_common-2.2.15-py3-none-any.whl", hash = "sha256:6e864547c8664ab63aa4f174e94bb9daa68886392f50169b0e7c44f9f3f6f3a3" },
+    { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/6b81ecb5772f015ee772e538e3f629252ea1f39d485f1c8c9d54ff6f189a1710/nubus_provisioning_common-2.2.16-py3-none-any.whl", hash = "sha256:6b81ecb5772f015ee772e538e3f629252ea1f39d485f1c8c9d54ff6f189a1710" },
 ]
 
 [[package]]
 name = "nubus-provisioning-consumer"
-version = "2.2.15"
+version = "2.2.16"
 source = { registry = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -606,9 +606,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
 ]
-sdist = { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/5f9550e48503794d7410bf87bb34c8bc6cb5e6aaad6a7e9359c74e4b446aaead/nubus_provisioning_consumer-2.2.15.tar.gz", hash = "sha256:5f9550e48503794d7410bf87bb34c8bc6cb5e6aaad6a7e9359c74e4b446aaead" }
+sdist = { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/24ff7283ce8b255a2d6040de08f408b6696d1653b5fc59ed041ecf797a8fb671/nubus_provisioning_consumer-2.2.16.tar.gz", hash = "sha256:24ff7283ce8b255a2d6040de08f408b6696d1653b5fc59ed041ecf797a8fb671" }
 wheels = [
-    { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/ffee7e83cdd0f1430edee49af63554b5d8451924342a7ed3510c9fb3b4d0b487/nubus_provisioning_consumer-2.2.15-py3-none-any.whl", hash = "sha256:ffee7e83cdd0f1430edee49af63554b5d8451924342a7ed3510c9fb3b4d0b487" },
+    { url = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/files/d2c5cbeab58c16d093bbca329e3c3e547e337b81a3bdd147b994fca31ed15af6/nubus_provisioning_consumer-2.2.16-py3-none-any.whl", hash = "sha256:d2c5cbeab58c16d093bbca329e3c3e547e337b81a3bdd147b994fca31ed15af6" },
 ]
 
 [[package]]
@@ -658,8 +658,8 @@ dev-scripts = [
 [package.metadata]
 requires-dist = [
     { name = "lancelog", specifier = "==0.6.0", index = "https://git.knut.univention.de/api/v4/projects/1449/packages/pypi/simple" },
-    { name = "nubus-provisioning-common", specifier = "==2.2.15", index = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/simple" },
-    { name = "nubus-provisioning-consumer", specifier = "==2.2.15", index = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/simple" },
+    { name = "nubus-provisioning-common", specifier = "==2.2.16", index = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/simple" },
+    { name = "nubus-provisioning-consumer", specifier = "==2.2.16", index = "https://git.knut.univention.de/api/v4/projects/882/packages/pypi/simple" },
     { name = "udm-rest-api-client", extras = ["sync"], specifier = "==0.2.0" },
     { name = "univention-ox-provisioning", editable = "univention-ox-provisioning" },
     { name = "univention-ox-soap-api", editable = "univention-ox-soap-api" },
