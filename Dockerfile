@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2023-2026 Univention GmbH
 
-ARG UCS_BASE_IMAGE_TAG=5.3.0-build.20261210@sha256:a0cfb93a80bcb1f4917d701988de77796685b729ff178d7cb53ab46be1365578
+ARG UCS_BASE_IMAGE_TAG=5.3.0-build.20261217@sha256:a49e39295325edd8351ca8020260f2c8455bbd5f55cd8814aaef9c3648f975da
 ARG UCS_BASE_IMAGE=gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-base
 
 
