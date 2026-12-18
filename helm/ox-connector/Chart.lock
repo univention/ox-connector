@@ -1,6 +1,6 @@
 dependencies:
 - name: nubus-common
   repository: oci://artifacts.software-univention.de/nubus/charts
-  version: 0.30.2
-digest: sha256:1539157aff6f506ad43545f3e4a99a2711645a54ceb3b8748ab8210b366401ae
-generated: "2026-12-04T03:45:25.31022506Z"
+  version: 0.30.3
+digest: sha256:830adf48a746a928f8ac2b2b729b1739916e2170c10cd49a6a15101227348ae4
+generated: "2026-12-18T03:45:11.929097359Z"
