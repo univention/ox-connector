@@ -44,7 +44,7 @@ include:
       - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
         changes: *changes-container
       - if: '$CI_PIPELINE_SOURCE != "merge_request_event"'
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.36.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.37.0"
     inputs:
       model: "litellm/internal-code"
       llm_api_url: "https://litellm-internal.knut.univention.de/v1"
@@ -135,7 +135,7 @@ get-appcenter-version:
 test-chart-ox-connector:
   stage: test
   needs: []
-  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.3@sha256:1b46b73d67c03834a4e744e3300389b7c65da3be0431f960367064e04f58bcc2"
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c"
   script:
     - helm dep build helm/ox-connector
     - pytest -W error helm-unittests/
@@ -144,7 +144,7 @@ test-chart-ox-connector:
 lint-render-manifests:
   stage: lint
   needs: []
-  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.3@sha256:1b46b73d67c03834a4e744e3300389b7c65da3be0431f960367064e04f58bcc2"
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c"
   script:
     - helm dep build helm/ox-connector
     - helm template test helm/ox-connector
@@ -203,7 +203,7 @@ unit-tests:
 generate-docs-pipeline-config:
   stage: ".pre"
   image:
-    name: docker-registry.knut.univention.de/knut/deb-builder@sha256:72ffe18f46c04f5a8b9f484c8c20e6dae5949bb73746f78a0a35d6e04c544aef
+    name: docker-registry.knut.univention.de/knut/deb-builder@sha256:4c3d2154fae5469d2ef829f510f0d66f5c8ae5eea2bc902c5b4cde35d1353c75
     entrypoint: [""]
   script:
     - >
