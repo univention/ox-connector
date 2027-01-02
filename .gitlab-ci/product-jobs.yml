@@ -167,7 +167,7 @@ upload-docker-image-to-appcenter:
     BUILD_IMAGE_PATH_AND_TAG: "${CI_REGISTRY_IMAGE}/ox-connector-appcenter:${RELEASE_VERSION}"
   rules: *version-container-manual-rules
   image:
-    name: "docker-registry.knut.univention.de/knut/ssh@sha256:0bec55031162d7ae6e737eb4380b08d345311ce91bd62f3a30f800c463ae77b3"
+    name: "docker-registry.knut.univention.de/knut/ssh@sha256:33e1f4dfc8a0f5f39b8e7c2e2616c7eafdd7be7ace80ba1865d0fe7743ca35d8"
     entrypoint: [""]
   before_script:
     - chmod 0600 "${SSH_PRIVATE_KEY}"
